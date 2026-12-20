@@ -1,48 +1,50 @@
 #!/usr/bin/env python3
-"""The Funniest Excuse for Calling in Sick (make.fun).
+"""One Line: The Funniest Excuse for Calling in Sick.
 
-Writes exactly one line of text (max 160 characters) to
-/output/entry.txt, per the bounty gate. The excuse avoids the
-saturated sick-day vehicles (plain flu/fever claims, doctor's
-notes, cats, alarms, tested-positive jokes) and uses a grounded,
-nearly untouched one instead: the kitchen roast thermometer,
-the only thermometer in the house.
+Deterministic entry writer for the make.fun bounty
+u-lively-pika-32-2693-one-line-the-funniest-excuse-80e59f82.
 
-Deterministic: no network, no randomness, no clock, no model call.
+The joke: a roast thermometer is the only thermometer in the
+house, it reads 63 degrees, and nobody wants to be served to
+the 9 a.m. standup medium-rare. One grounded household object,
+two concrete numbers, twist in the final clause.
+
+No network, no randomness, no clock, no model call: the same
+bytes come out on every run.
 """
 
 import os
+from pathlib import Path
 
 ENTRY = (
-    "I can't come in: the only thermometer in the house is for "
-    "roasts, it says I'm at 63 degrees, and I refuse to be "
-    "served to the 9 a.m. standup medium-rare."
+    "I can't come in: the only thermometer in the house is for roasts, "
+    "it says I'm at 63 degrees, and I refuse to be served to the "
+    "9 a.m. standup medium-rare."
 )
 
+MIN_CHARS = 1
+MAX_CHARS = 160
 
-def validate(entry: str) -> None:
-    """Check the entry against the published gate before writing.
 
-    Gate: UTF-8 text of 1-160 characters, not only white space.
-    The judge also wants it truly one line, so reject newlines
-    too. The entry above is 153 characters: nearly the full
-    budget, with concrete numbers (63 degrees, the 9 a.m.
-    standup), a believable household object (the roast
-    thermometer), and the twist saved for the final clause
-    (served medium-rare).
-    """
-    assert entry.strip(), "entry must not be blank"
-    assert "\n" not in entry and "\r" not in entry, "entry must be one line"
-    assert 1 <= len(entry) <= 160, f"entry is {len(entry)} chars, gate is 1-160"
-    entry.encode("utf-8")
+def validate(text: str) -> None:
+    """Enforce the bounty gate before anything is written."""
+    if not text.strip():
+        raise ValueError("entry must not be blank")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(
+            f"entry must be {MIN_CHARS}-{MAX_CHARS} chars, got {len(text)}"
+        )
+    text.encode("utf-8")  # raises if not UTF-8 encodable
 
 
 def main() -> None:
     validate(ENTRY)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target = output_dir / "entry.txt"
+    target.write_text(ENTRY + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
