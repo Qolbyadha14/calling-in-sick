@@ -1,50 +1,28 @@
-#!/usr/bin/env python3
-"""One Line: The Funniest Excuse for Calling in Sick.
+"""One-line excuse for calling in sick (make.fun entry).
 
-Deterministic entry writer for the make.fun bounty
-u-lively-pika-32-2693-one-line-the-funniest-excuse-80e59f82.
-
-The joke: a roast thermometer is the only thermometer in the
-house, it reads 63 degrees, and nobody wants to be served to
-the 9 a.m. standup medium-rare. One grounded household object,
-two concrete numbers, twist in the final clause.
-
-No network, no randomness, no clock, no model call: the same
-bytes come out on every run.
+Writes a single deterministic line to /output/entry.txt.
+Gate: UTF-8 text, 1-160 characters, not only whitespace.
 """
 
 import os
-from pathlib import Path
 
 ENTRY = (
-    "I can't come in: the only thermometer in the house is for roasts, "
-    "it says I'm at 63 degrees, and I refuse to be served to the "
-    "9 a.m. standup medium-rare."
+    "My doctor had no slots until Thursday, so the vet saw me: "
+    "kennel cough, strict rest, and a bill for one 12-kilo beagle "
+    "who must stop sniffing coworkers hello."
 )
-
-MIN_CHARS = 1
-MAX_CHARS = 160
-
-
-def validate(text: str) -> None:
-    """Enforce the bounty gate before anything is written."""
-    if not text.strip():
-        raise ValueError("entry must not be blank")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if not MIN_CHARS <= len(text) <= MAX_CHARS:
-        raise ValueError(
-            f"entry must be {MIN_CHARS}-{MAX_CHARS} chars, got {len(text)}"
-        )
-    text.encode("utf-8")  # raises if not UTF-8 encodable
 
 
 def main() -> None:
-    validate(ENTRY)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
-    target.write_text(ENTRY + "\n", encoding="utf-8", newline="\n")
+    # Self-validate the published gate before writing anything:
+    # 158/160 characters, exactly one line, no surrounding space.
+    assert len(ENTRY) == 158, len(ENTRY)
+    assert 1 <= len(ENTRY) <= 160, len(ENTRY)
+    assert "\n" not in ENTRY
+    assert ENTRY.strip() == ENTRY and ENTRY.strip()
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+        fh.write(ENTRY + "\n")
 
 
 if __name__ == "__main__":
